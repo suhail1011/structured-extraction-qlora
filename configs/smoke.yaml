@@ -1,0 +1,17 @@
+# End-to-end check in minutes: tiny subsets. Never publish.
+name: smoke
+data:
+  revision: 205f3e9c9f3577ea2561d43f2f62dc249ab92d5b
+  n_train: 64
+  n_val: 16
+  n_test: 32
+  seed: 42
+train:
+  base_model: unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit
+  base_model_revision: 7744afa8566e264af1a92a806d8d9aae00cc7c78
+  epochs: 1
+  batch_size: 4
+  gradient_accumulation_steps: 1
+  eval_steps: 10
+publish:
+  repo_id: Suhail1011/smoke-do-not-publish

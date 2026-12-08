@@ -1,0 +1,47 @@
+[project]
+name = "structured-extraction"
+version = "0.1.0"
+description = "QLoRA fine-tune of a 4B instruct model for schema-constrained entity extraction, with a baseline-vs-fine-tuned evaluation"
+readme = "README.md"
+authors = [{ name = "Suhail Ahamed" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=4.6,<5",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+sx = "structured_extraction.cli:main"
+
+[project.optional-dependencies]
+train = [
+    "unsloth>=2026.12.5",
+]
+demo = [
+    "gradio>=5",
+]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
