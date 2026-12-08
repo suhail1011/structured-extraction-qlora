@@ -21,3 +21,12 @@ def target(entities: Entities) -> str:
 
 def training_messages(text: str, entities: Entities) -> list[dict[str, str]]:
     return [*messages(text), {"role": "assistant", "content": target(entities)}]
+
+
+EMPTY_THINK = "<think>\n\n</think>\n\n"
+
+
+def strip_empty_think(rendered: str) -> str:
+    """Qwen3 chat templates add an empty think block to the final assistant turn of a conversation, but not to
+    the generation prompt. Remove it so training text matches what the model generates at inference."""
+    return rendered.replace(EMPTY_THINK, "")

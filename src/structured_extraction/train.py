@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .config import Config
 from .data import Example
-from .prompt import training_messages
+from .prompt import strip_empty_think, training_messages
 
 
 def train(cfg: Config, train_set: list[Example], val_set: list[Example], out_dir: Path) -> Path:  # pragma: no cover
@@ -36,7 +36,11 @@ def train(cfg: Config, train_set: list[Example], val_set: list[Example], out_dir
     def to_text(examples: list[Example]) -> Dataset:
         return Dataset.from_list(
             [
-                {"text": tokenizer.apply_chat_template(training_messages(e.text, e.entities), tokenize=False)}
+                {
+                    "text": strip_empty_think(
+                        tokenizer.apply_chat_template(training_messages(e.text, e.entities), tokenize=False)
+                    )
+                }
                 for e in examples
             ]
         )

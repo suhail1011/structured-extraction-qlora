@@ -32,3 +32,10 @@ def test_invalid_output_counts_as_no_entities():
     ]:
         p = parse(raw)
         assert not p.valid_schema and p.valid_json is valid_json and p.entities == Entities()
+
+
+def test_empty_think_block_is_removed_from_training_text():
+    from structured_extraction.prompt import strip_empty_think
+
+    rendered = '<|im_start|>assistant\n<think>\n\n</think>\n\n{"person":[]}<|im_end|>\n'
+    assert strip_empty_think(rendered) == '<|im_start|>assistant\n{"person":[]}<|im_end|>\n'
