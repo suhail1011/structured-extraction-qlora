@@ -88,6 +88,7 @@ def train(cfg: Config, train_set: list[Example], val_set: list[Example], out_dir
         "log_history": trainer.state.log_history,
         "gpu": torch.cuda.get_device_name(0),
         "peak_vram_gb": round(torch.cuda.max_memory_reserved() / 1e9, 2),
+        "gpu_memory_gb": round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2),
     }
     (out_dir / "train_summary.json").write_text(json.dumps(summary, indent=2))
     return adapter

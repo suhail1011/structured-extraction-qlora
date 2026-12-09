@@ -27,10 +27,14 @@ def render_card(cfg: Config, results: dict, train_summary: dict | None) -> str:
     )
     training = ""
     if train_summary:
+        gpu_gb, peak = train_summary.get("gpu_memory_gb"), train_summary["peak_vram_gb"]
+        gpu = f"{train_summary['gpu']} ({gpu_gb:g} GB)" if gpu_gb else train_summary["gpu"]
+        memory = f"- PyTorch peak reserved memory: {peak:g} GB"
+        if gpu_gb and peak > gpu_gb:
+            memory += ", more than the GPU has; the excess spilled into shared system memory under WSL"
         training = (
             f"- Steps: {train_summary['steps']}, final train loss {train_summary['train_loss']:.4f}, "
-            f"{train_summary['seconds'] / 60:.0f} min on {train_summary['gpu']} "
-            f"(peak reserved VRAM {train_summary['peak_vram_gb']} GB)\n"
+            f"{train_summary['seconds'] / 60:.0f} min on {gpu}\n{memory}\n"
         )
     return f"""---
 base_model: {t.base_model}

@@ -35,7 +35,34 @@ Target format (illustration, not model output):
 
 ## Results
 
-_Pending: filled in from the first full run (`runs/<run>/results.json`)._
+Run `qwen3-4b-fewnerd-7a66aca89cd7` (9 Dec 2026), 1,000 held-out Few-NERD test sentences, same prompt and
+greedy decoding for both models. Percent, with 95% bootstrap intervals. Adapter:
+[Suhail1011/qwen3-4b-entity-extraction-lora](https://huggingface.co/Suhail1011/qwen3-4b-entity-extraction-lora).
+
+| Model | Micro F1 | Precision | Recall | Exact match | Valid schema |
+|---|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507, zero-shot (4-bit) | 53.99 [51.85–56.29] | 50.54 | 57.95 | 20.70 [18.10–23.30] | 99.10 |
+| **+ QLoRA adapter** | **77.44 [75.39–79.39]** | 75.74 | 79.20 | **55.50 [52.40–58.50]** | 100.00 |
+
+| Type (gold entities) | Zero-shot F1 | Fine-tuned F1 |
+|---|---|---|
+| person (507) | 73.98 | 89.39 |
+| organization (429) | 51.16 | 71.30 |
+| location (694) | 60.99 | 83.91 |
+| building (139) | 55.75 | 68.24 |
+| art (133) | 56.03 | 82.13 |
+| product (127) | 35.90 | 59.76 |
+| event (100) | 30.08 | 50.98 |
+| other (280) | 28.28 | 69.85 |
+
+The biggest gains are where the label conventions are dataset-specific (`other`: 28 → 70, `art`: 56 → 82);
+the zero-shot model already knows what a person is, but not which grab-bag Few-NERD calls "other".
+
+**Training:** 20,000 sentences, 1 epoch (1,250 steps, effective batch 16), LoRA r=16 on all attention and MLP
+projections, seed 3407, 2 h 05 min on an NVIDIA RTX 1000 Ada laptop GPU (6 GB). Each 1,000-sentence
+evaluation took about 1.6 h at batch 16. PyTorch's peak reserved memory (10.45 GB, most likely during the
+in-training validation passes, which hold full-vocabulary logits) exceeded the 6 GB of VRAM, so part of it
+spilled into shared system memory under WSL; a smaller `per_device_eval_batch_size` would avoid that.
 
 ## Usage
 

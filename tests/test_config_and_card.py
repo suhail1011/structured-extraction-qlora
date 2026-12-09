@@ -37,4 +37,6 @@ def test_card_is_rendered_from_results():
     card = render_card(cfg, results, summary)
     assert card.startswith("---\nbase_model: unsloth/Qwen3-4B-Instruct-2507")
     assert "| **this adapter** | 100.00" in card and "value: 100.0, name: Micro F1" in card
-    assert "10 min on GPU" in card and "seed 3407" in card
+    assert "10 min on GPU" in card and "seed 3407" in card and "spilled" not in card
+    spilled = render_card(cfg, results, {**summary, "peak_vram_gb": 10.5, "gpu_memory_gb": 6.0})
+    assert "on GPU (6 GB)" in spilled and "peak reserved memory: 10.5 GB, more than the GPU has" in spilled
